@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BankPredict — Stripe Fintech Predictive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --st-bg: #f6f9fc;
+      --st-surface: rgba(255, 255, 255, 0.94);
+      --st-subtle: #f8fafc;
+      --st-ink: #0a2540;
+      --st-muted: #425466;
+      --st-soft-muted: #697386;
+      --st-border: #e3e8ee;
+      --st-blurple: #635bff;
+      --st-blurple-hover: #4f46e5;
+      --st-blurple-soft: rgba(99, 91, 255, 0.09);
+      --st-cyan: #00d4ff;
+      --st-pos-bg: #e6f9f1;
+      --st-pos-border: #86efac;
+      --st-pos-ink: #065f46;
+      --st-neg-bg: #fff6e5;
+      --st-neg-border: #fcd34d;
+      --st-neg-ink: #92400e;
+      --st-radius-lg: 12px;
+      --st-radius-md: 8px;
+      --st-shadow-card: 0 2px 5px -1px rgba(50, 50, 93, 0.25), 0 1px 3px -1px rgba(0, 0, 0, 0.3);
+      --st-shadow-soft: 0 10px 25px -10px rgba(10, 37, 64, 0.1), 0 2px 6px -2px rgba(10, 37, 64, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--st-bg);
+      background-image:
+        radial-gradient(at 12% 8%, rgba(99, 91, 255, 0.22) 0px, transparent 48%),
+        radial-gradient(at 88% 12%, rgba(0, 212, 255, 0.22) 0px, transparent 46%),
+        radial-gradient(at 52% 28%, rgba(168, 85, 247, 0.12) 0px, transparent 52%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, var(--st-bg) 420px, #eef3f8 100%);
+      background-attachment: fixed;
+      color: var(--st-ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Pita gradien Stripe halus di bagian atas halaman */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #635bff 0%, #00d4ff 50%, #a855f7 100%);
+      z-index: 50;
+    }
+
+    .st-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .st-header {
+      background: var(--st-surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--st-border);
+      border-radius: var(--st-radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--st-shadow-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .st-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--st-blurple) 0%, var(--st-cyan) 100%);
+    }
+
+    .st-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--st-blurple);
+      background: var(--st-blurple-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .st-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--st-ink);
+      margin: 0 0 4px;
+      letter-spacing: -0.025em;
+    }
+
+    .st-subtitle {
+      margin: 0;
+      color: var(--st-muted);
+      font-size: 0.9rem;
+      max-width: 660px;
+    }
+
+    .st-badge-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--st-soft-muted);
+    }
+
+    .st-badge-group strong {
+      color: var(--st-ink);
+      font-size: 0.86rem;
+    }
+
+    .st-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .st-metric-card {
+      background: var(--st-surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--st-border);
+      border-radius: var(--st-radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--st-shadow-soft);
+    }
+
+    .st-metric-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--st-soft-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .st-metric-value {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--st-ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .st-metric-sub {
+      font-size: 0.8rem;
+      color: var(--st-muted);
+      margin-top: 4px;
+    }
+
+    .st-main-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .st-main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .st-card {
+      background: var(--st-surface);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--st-border);
+      border-radius: var(--st-radius-lg);
+      padding: 24px;
+      box-shadow: var(--st-shadow-soft);
+    }
+
+    .st-card-head {
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--st-border);
+    }
+
+    .st-card-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--st-ink);
+    }
+
+    .st-card-desc {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--st-soft-muted);
+    }
+
+    .st-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+
+    @media (max-width: 600px) {
+      .st-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .st-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .st-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--st-ink);
+    }
+
+    .st-field input,
+    .st-field select,
+    .st-field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--st-ink);
+      background: #ffffff;
+      border: 1px solid #cfd7e3;
+      border-radius: var(--st-radius-md);
+      box-shadow: 0 1px 2px rgba(10, 37, 64, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .st-field input:focus,
+    .st-field select:focus,
+    .st-field textarea:focus {
+      outline: none;
+      border-color: var(--st-blurple);
+      box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.18);
+    }
+
+    .st-error {
+      font-size: 0.78rem;
+      color: #dc2626;
+      font-weight: 500;
+    }
+
+    .st-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 11px 18px;
+      border: none;
+      border-radius: var(--st-radius-md);
+      background: linear-gradient(135deg, var(--st-blurple) 0%, #534bff 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--st-shadow-card);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .st-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .st-btn:active {
+      transform: translateY(0);
+    }
+
+    .st-empty {
+      background: var(--st-subtle);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--st-radius-md);
+      padding: 34px 18px;
+      text-align: center;
+      color: var(--st-soft-muted);
+      font-size: 0.88rem;
+    }
+
+    .st-result {
+      border-radius: var(--st-radius-md);
+      padding: 20px;
+      border: 1px solid var(--st-border);
+    }
+
+    .st-result.pos {
+      background: var(--st-pos-bg);
+      border-color: var(--st-pos-border);
+      color: var(--st-pos-ink);
+    }
+
+    .st-result.neg {
+      background: var(--st-neg-bg);
+      border-color: var(--st-neg-border);
+      color: var(--st-neg-ink);
+    }
+
+    .st-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid currentColor;
+      margin-bottom: 10px;
+    }
+
+    .st-verdict {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .st-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(10, 37, 64, 0.12);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .st-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--st-blurple);
+      transition: width 0.35s ease;
+    }
+
+    .st-result.pos .st-bar-fill {
+      background: #059669;
+    }
+
+    .st-result.neg .st-bar-fill {
+      background: #d97706;
+    }
+
+    .st-meta {
+      font-size: 0.86rem;
+      margin-top: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .st-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.st-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.st-table th {
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--st-subtle);
+      color: var(--st-soft-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-top: 1px solid var(--st-border);
+      border-bottom: 1px solid var(--st-border);
+    }
+
+    table.st-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--st-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.st-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.st-table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .st-num {
+      font-weight: 600;
+      color: var(--st-ink);
+    }
+
+    .st-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--st-soft-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="st-container">
+    <header class="st-header">
+      <div>
+        <div class="st-kicker">BankPredict &bull; UCI Bank Marketing</div>
+        <h1 class="st-title">BankPredict</h1>
+        <p class="st-subtitle">Sistem prediksi potensi langganan deposito berjangka nasabah berbasis Machine Learning &amp; Django.</p>
+      </div>
+      <div class="st-badge-group">
+        <strong>Stripe Fintech Theme</strong>
+        <span>Random Forest &amp; Logistic Regression</span>
+      </div>
+    </header>
+
+    {% if summary %}
+    <section class="st-metrics-grid" aria-label="Ringkasan Dataset">
+      <div class="st-metric-card">
+        <div class="st-metric-label">Total Nasabah</div>
+        <div class="st-metric-value">{{ summary.total_rows|default:"45211" }}</div>
+        <div class="st-metric-sub">Dataset <code>bank-full.csv</code></div>
+      </div>
+
+      <div class="st-metric-card">
+        <div class="st-metric-label">Berlangganan ("Yes")</div>
+        <div class="st-metric-value">{{ summary.yes_count|default:"5289" }}</div>
+        <div class="st-metric-sub">Konversi {{ summary.yes_pct|default:"11.7" }}%</div>
+      </div>
+
+      <div class="st-metric-card">
+        <div class="st-metric-label">Rata-rata Saldo</div>
+        <div class="st-metric-value">{{ summary.avg_balance|default:"1362.27" }}</div>
+        <div class="st-metric-sub">Rata-rata <code>balance</code> nasabah</div>
+      </div>
+    </section>
+    {% endif %}
+
+    <div class="st-main-grid">
+      <section class="st-card" aria-label="Form Prediksi">
+        <div class="st-card-head">
+          <h2 class="st-card-title">Profil &amp; Riwayat Nasabah</h2>
+          <p class="st-card-desc">Lengkapi parameter nasabah lalu klik <strong>Prediksi Sekarang</strong>.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="st-error" style="margin-bottom: 10px;">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="st-form-grid">
+            {% for field in form %}
+              <div class="st-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <span class="st-error">{{ field.errors|striptags }}</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <button type="submit" class="st-btn">Prediksi Sekarang</button>
+        </form>
+      </section>
+
+      <aside class="st-card" aria-label="Hasil Prediksi">
+        <div class="st-card-head">
+          <h2 class="st-card-title">Hasil Prediksi</h2>
+          <p class="st-card-desc">Probabilitas langganan &amp; rekomendasi kampanye.</p>
+        </div>
+
+        {% if prediction %}
+          <div class="st-result {% if prediction.pred_label == 1 %}pos{% else %}neg{% endif %}">
+            <span class="st-pill">{{ prediction.status|default:"Hasil Tersedia" }}</span>
+            <h3 class="st-verdict">{{ prediction.status|default:"Prediksi Selesai" }}</h3>
+
+            {% if prediction.prob_yes_pct is not None %}
+              <div class="st-meta">
+                <strong>Probabilitas "Yes":</strong> {{ prediction.prob_yes_pct }}%
+                {% if prediction.prob_no_pct is not None %}
+                  &nbsp;&bull;&nbsp; <strong>Probabilitas "No":</strong> {{ prediction.prob_no_pct }}%
+                {% endif %}
+              </div>
+              <div class="st-bar-track">
+                <div class="st-bar-fill" id="stProbBar" data-prob="{{ prediction.prob_yes_pct }}"></div>
+              </div>
+            {% endif %}
+
+            {% if prediction.model_name %}
+              <div class="st-meta"><strong>Model:</strong> {{ prediction.model_name }}</div>
+            {% endif %}
+
+            {% if prediction.rekomendasi %}
+              <div class="st-meta"><strong>Rekomendasi:</strong> {{ prediction.rekomendasi }}</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="st-empty">
+            Isi form di sebelah kiri lalu klik <strong>Prediksi Sekarang</strong> untuk melihat hasil prediksi dan probabilitas.
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    {% if summary.metrics_list %}
+    <section class="st-card" aria-label="Evaluasi Model">
+      <div class="st-card-head">
+        <h2 class="st-card-title">Perbandingan Evaluasi Model</h2>
+        <p class="st-card-desc">Metrik evaluasi model pada data uji.</p>
+      </div>
+
+      <div class="st-table-wrap">
+        <table class="st-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in summary.metrics_list %}
+              <tr>
+                <td><strong>{{ item.model }}</strong></td>
+                <td class="st-num">{{ item.precision }}</td>
+                <td class="st-num">{{ item.recall }}</td>
+                <td class="st-num">{{ item.f1_score }}</td>
+                <td class="st-num">{{ item.roc_auc }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    <footer class="st-footer">
+      BankPredict &bull; Stripe Theme &bull; Django &amp; Scikit-Learn
+    </footer>
+  </div>
+
+  <script>
+    const stBar = document.getElementById("stProbBar");
+    if (stBar) {
+      const raw = (stBar.dataset.prob || "0").replace(",", ".");
+      const pct = Math.max(0, Math.min(100, parseFloat(raw) || 0));
+      stBar.style.width = pct + "%";
+    }
+  </script>
+</body>
+</html>
